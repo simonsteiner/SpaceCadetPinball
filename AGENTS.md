@@ -51,6 +51,7 @@ There are no automated tests of the game yet, only `tools/check-bidi.sh` for rig
 ### Git
 
 - **Work lands on `main` through pull requests.** `master` mirrors `upstream/master` (k4zmu2a/SpaceCadetPinball) and only receives upstream changes.
+- **A stack of pull requests merges from its top.** GitHub's native stacked pull requests refuse `gh pr merge`. Merge the top one with `GH_REPO=simonsteiner/SpaceCadetPinball gh stack merge <top> --yes --merge` (the `github/gh-stack` extension), or through the API with `gh api -X PUT repos/simonsteiner/SpaceCadetPinball/pulls/<top>/merge-async -f sha=<head SHA> -f merge_method=merge -f merge_action=direct_merge` and then poll `.../pulls/<top>/merge-async/<id>` until it is done; either merges every pull request below the top too. `gh stack link` also needs `GH_REPO`, and tries to retarget the bottom pull request to `master`, which GitHub refuses; that is harmless. CodeRabbit doesn't review a stacked pull request on its own: ask with `@coderabbitai review` in a comment, also after retargeting one to `main` (`docs/setup.md`, Formatting and linting).
 
 ## Hard constraints
 
