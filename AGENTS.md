@@ -75,7 +75,7 @@ There are no automated tests of the game yet, only `tools/check-bidi.sh` for rig
 - `docs/setup.md` — building on each platform, Git hooks, where the game looks for data, command-line flags, troubleshooting.
 - `docs/deployment.md` — producing release builds and where the version number lives.
 - `docs/replays.md` — recording and checking sessions, and the replay file format.
-- `docs/wine-reference.md` — running the original Full Tilt! EXEs under Wine as a reference, and how far it can be trusted.
+- `docs/wine-reference.md` — running the original Full Tilt! EXEs under Wine as a reference, and how far it can be trusted; Ghidra and REA on them.
 - `docs/local-checks.md`: checking a change locally, headless, without root, on Windows builds from WSL and against the original EXEs.
 - `docs/reference/` — DAT file format and dumps of the original DAT and PDB; read before touching `loader.cpp` or `partman.cpp`.
 - `docs/plan/` — dated work plans; read the latest before starting new work.
