@@ -23,6 +23,7 @@ The game data is not included: copy it from a Windows XP or Windows 2000 install
 
 * [docs/setup.md](docs/setup.md): building on each platform, game data, command-line options, troubleshooting
 * [docs/deployment.md](docs/deployment.md): producing release builds
+* [docs/local-checks.md](docs/local-checks.md): checking a change locally, headless and against the original EXEs
 * [docs/reference/](docs/reference/): DAT file format, DAT and PDB dumps, per-function decompilation status sheet
 * [docs/plan/](docs/plan/): dated work plans
 * [GLOSSARY.md](GLOSSARY.md): game and data terms

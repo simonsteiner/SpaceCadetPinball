@@ -22,7 +22,7 @@ tools/check-function-comments.sh  # functions with a branch or a loop that lack 
 tools/check-bidi.sh build/linux  # Space Cadet 2026's right-to-left text (DefinitiveText::Shape) against python-bidi and arabic-reshaper, as CI's lint job runs it
 ```
 
-There are no automated tests of the game yet, only `tools/check-bidi.sh` for right-to-left text. A change is checked by building it and playing it with real game data. The `lint` job checks only the lines a pull request changes, with clang-format and clang-tidy; don't reformat code you didn't change, because whole-file formatting would make every upstream merge conflict. Before a change that could affect play, record sessions with `-record` and check them with `tools/check-replays.sh` afterwards (`docs/replays.md`). The `Build` workflow (`.github/workflows/Build.yml`) builds every preset except `linux-debug` and `linux-sanitize` on each pull request, with `SCP_WARNINGS=ON`, which makes warnings errors. After a change to memory handling, run the replays with a `linux-sanitize` build (AddressSanitizer and UBSan).
+There are no automated tests of the game yet, only `tools/check-bidi.sh` for right-to-left text. A change is checked by building it and playing it with real game data. `docs/local-checks.md` has ways to do that headless and without root, and against Windows builds and the original EXEs. The `lint` job checks only the lines a pull request changes, with clang-format and clang-tidy; don't reformat code you didn't change, because whole-file formatting would make every upstream merge conflict. Before a change that could affect play, record sessions with `-record` and check them with `tools/check-replays.sh` afterwards (`docs/replays.md`). The `Build` workflow (`.github/workflows/Build.yml`) builds every preset except `linux-debug` and `linux-sanitize` on each pull request, with `SCP_WARNINGS=ON`, which makes warnings errors. After a change to memory handling, run the replays with a `linux-sanitize` build (AddressSanitizer and UBSan).
 
 ## Conventions
 
@@ -51,6 +51,7 @@ There are no automated tests of the game yet, only `tools/check-bidi.sh` for rig
 ### Git
 
 - **Work lands on `main` through pull requests.** `master` mirrors `upstream/master` (k4zmu2a/SpaceCadetPinball) and only receives upstream changes.
+- **A stack of pull requests merges from its top.** GitHub's native stacked pull requests refuse `gh pr merge`. Merge the top one with `GH_REPO=simonsteiner/SpaceCadetPinball gh stack merge <top> --yes --merge` (the `github/gh-stack` extension), or through the API with `gh api -X PUT repos/simonsteiner/SpaceCadetPinball/pulls/<top>/merge-async -f sha=<head SHA> -f merge_method=merge -f merge_action=direct_merge` and then poll `.../pulls/<top>/merge-async/<id>` until it is done; either merges every pull request below the top too. `gh stack link` also needs `GH_REPO`, and tries to retarget the bottom pull request to `master`, which GitHub refuses; that is harmless. CodeRabbit doesn't review a stacked pull request on its own: ask with `@coderabbitai review` in a comment, also after retargeting one to `main` (`docs/setup.md`, Formatting and linting).
 
 ## Hard constraints
 
@@ -74,7 +75,8 @@ There are no automated tests of the game yet, only `tools/check-bidi.sh` for rig
 - `docs/setup.md` — building on each platform, Git hooks, where the game looks for data, command-line flags, troubleshooting.
 - `docs/deployment.md` — producing release builds and where the version number lives.
 - `docs/replays.md` — recording and checking sessions, and the replay file format.
-- `docs/wine-reference.md` — running the original Full Tilt! EXEs under Wine as a reference, and how far it can be trusted.
+- `docs/wine-reference.md` — running the original Full Tilt! EXEs under Wine as a reference, and how far it can be trusted; Ghidra and REA on them.
+- `docs/local-checks.md`: checking a change locally, headless, without root, on Windows builds from WSL and against the original EXEs.
 - `docs/reference/` — DAT file format and dumps of the original DAT and PDB; read before touching `loader.cpp` or `partman.cpp`.
 - `docs/plan/` — dated work plans; read the latest before starting new work.
 - `GLOSSARY.md` — game and data terms.

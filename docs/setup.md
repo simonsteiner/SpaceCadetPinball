@@ -167,6 +167,24 @@ Install Xcode or the Command Line Tools (`xcode-select --install`) and CMake 3.2
 - **Built since the C++23 code with:** Xcode 27.2 (AppleClang 21.0.0) on 2026-10-30, for the macOS test build. Command Line Tools without Xcode should do too; no older toolchain has been tried.
 - **Prebuilt:** `brew tap draftbrew/tap && brew install --no-quarantine space-cadet-pinball`. `--no-quarantine` bypasses Gatekeeper for this install.
 
+### Android
+
+The Android app is a Gradle project in `Platform/Android/`, which drives CMake itself; there is no CMake preset for it. It needs the Android SDK with the NDK, CMake and platform that `Platform/Android/app/build.gradle` names, and Java 17 or newer:
+
+```bash
+(cd Platform/Android && ANDROID_HOME=~/Android/sdk ./gradlew assembleDebug)
+```
+
+That APK has no game data. `tools/make-test-build.sh android` makes one with all four tables in it, signed with the workspace's test key ([deployment.md](deployment.md#test-builds)); the [Android spike](plan/2026-11-05-android-spike.md) has the decisions and measurements so far.
+
+- **Logs:** Android drops stdout, so the game pipes it to logcat: `adb logcat -s SpaceCadetPinball SDL`.
+- **Installing:** `adb install -r` installs over the last build and keeps its settings and high scores. `versionCode` is the commit count, so an APK of an older commit needs `adb install -r -d`.
+- **Emulator:** under WSL, which has no `/dev/kvm`, run the Windows host's emulator, on WHPX, with its `adb.exe`; [deployment.md](deployment.md#test-builds) has how to install an APK through it and `make-test-build.sh android --emulator`, which adds the x86_64 library the emulator runs at full speed. The emulator ends with the shell that started it, so start it in the background (`emulator.exe -avd <name> -gpu host`). `adb root` works on its images without Google Play, for reading the app's files in `/data/data`.
+- **Driving the game:** `adb shell input keyevent 132` (F2) starts a game, and `adb shell input keyevent --duration 1500 62` holds Space for 1.5 s to pull the plunger.
+- **Switches without a rebuild:** a release APK can read values set with `adb shell setprop debug.scp.<name> <n>` through `__system_property_get` (`<sys/system_properties.h>`), with neither root nor `run-as`. The spike's diagnostic builds turned single render passes off this way; such code stays on local branches and is never merged.
+- **Measuring without code changes:** logcat's timestamps of the game's own lines, `screenrecord` for when something shows, `dumpsys SurfaceFlinger --timestats -enable` and `-dump` for the frame rate, and on the Mali GPUs of Exynos phones `/sys/kernel/gpu/gpu_busy` and `gpu_clock`. The GPU's governor keeps changing the clock, so compare GPU cost as busy share times clock times frame time, sampled many times. The phone's shell has 32-bit arithmetic, too little for nanoseconds.
+- **Lifecycle events:** SDL 3.4 never queues the background and foreground events on Android; it hands them only to `SDL_AddEventWatch` callbacks, on the main thread between frames (`OnLifecycleEvent` in `winmain.cpp`). Code that has to run when the app goes to the background goes there, not into the event loop.
+
 ## Formatting and linting
 
 `.clang-format` describes the existing Visual Studio style (tabs, braces on their own line, 120 columns), but the code isn't formatted as a whole: that would rewrite about 1,200 lines in 107 of 126 game files and make every merge from upstream conflict. Only the lines a change touches get formatted. `.clang-format-ignore` leaves out ImGui, `third_party/`, `EmbeddedData.cpp` and `translations.cpp`.
