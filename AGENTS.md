@@ -22,7 +22,7 @@ tools/check-function-comments.sh  # functions with a branch or a loop that lack 
 tools/check-bidi.sh build/linux  # Space Cadet 2026's right-to-left text (DefinitiveText::Shape) against python-bidi and arabic-reshaper, as CI's lint job runs it
 ```
 
-There are no automated tests of the game yet, only `tools/check-bidi.sh` for right-to-left text. A change is checked by building it and playing it with real game data. The `lint` job checks only the lines a pull request changes, with clang-format and clang-tidy; don't reformat code you didn't change, because whole-file formatting would make every upstream merge conflict. Before a change that could affect play, record sessions with `-record` and check them with `tools/check-replays.sh` afterwards (`docs/replays.md`). The `Build` workflow (`.github/workflows/Build.yml`) builds every preset except `linux-debug` and `linux-sanitize` on each pull request, with `SCP_WARNINGS=ON`, which makes warnings errors. After a change to memory handling, run the replays with a `linux-sanitize` build (AddressSanitizer and UBSan).
+There are no automated tests of the game yet, only `tools/check-bidi.sh` for right-to-left text. A change is checked by building it and playing it with real game data. `docs/local-checks.md` has ways to do that headless and without root, and against Windows builds and the original EXEs. The `lint` job checks only the lines a pull request changes, with clang-format and clang-tidy; don't reformat code you didn't change, because whole-file formatting would make every upstream merge conflict. Before a change that could affect play, record sessions with `-record` and check them with `tools/check-replays.sh` afterwards (`docs/replays.md`). The `Build` workflow (`.github/workflows/Build.yml`) builds every preset except `linux-debug` and `linux-sanitize` on each pull request, with `SCP_WARNINGS=ON`, which makes warnings errors. After a change to memory handling, run the replays with a `linux-sanitize` build (AddressSanitizer and UBSan).
 
 ## Conventions
 
@@ -76,6 +76,7 @@ There are no automated tests of the game yet, only `tools/check-bidi.sh` for rig
 - `docs/deployment.md` — producing release builds and where the version number lives.
 - `docs/replays.md` — recording and checking sessions, and the replay file format.
 - `docs/wine-reference.md` — running the original Full Tilt! EXEs under Wine as a reference, and how far it can be trusted.
+- `docs/local-checks.md`: checking a change locally, headless, without root, on Windows builds from WSL and against the original EXEs.
 - `docs/reference/` — DAT file format and dumps of the original DAT and PDB; read before touching `loader.cpp` or `partman.cpp`.
 - `docs/plan/` — dated work plans; read the latest before starting new work.
 - `GLOSSARY.md` — game and data terms.

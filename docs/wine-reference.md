@@ -14,7 +14,7 @@ The original Full Tilt! executables (`CADET.EXE`, `DRAGON.EXE`, `PIRATES.EXE`) r
 tools/wine-reference.sh setup
 ```
 
-The script downloads Ubuntu's Wine 10 packages with `apt-get download` and unpacks them into `~/.cache/scp/wine/root`, the way `docs/setup.md`'s system SDL3 works without sudo. Then it creates the prefix. It takes about a minute and needs the network only for the download.
+The script downloads Ubuntu's Wine 10 packages with `apt-get download` and unpacks them into `~/.cache/scp/wine/root`, the way system SDL3 works without sudo ([local checks](local-checks.md#building-without-root)). Then it creates the prefix. It takes about a minute and needs the network only for the download.
 
 The packages need three fixes, which the script makes:
 
